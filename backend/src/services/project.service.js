@@ -1,4 +1,4 @@
-import { ProjectRepository } from "../repositories/project.repository";
+const { ProjectRepository } = require("../repositories/project.repository");
 
 const VALID_TASK_TYPES = [
   "text-classification",
@@ -6,7 +6,7 @@ const VALID_TASK_TYPES = [
   "text-annotation",
 ];
 
-export class ProjectService {
+class ProjectService {
   #repository = new ProjectRepository();
 
   async createProject(data, userId) {
@@ -32,3 +32,5 @@ export class ProjectService {
     return this.#repository.findByCreator(userId);
   }
 }
+
+module.exports = { ProjectService };

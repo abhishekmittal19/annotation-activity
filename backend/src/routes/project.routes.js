@@ -1,13 +1,14 @@
-import { Router } from "express";
-import {
+const { Router } = require("express");
+const { authenticate } = require("../middleware/auth.middleware");
+
+const {
   createProject,
   getMyProjects,
-} from "../controllers/project.controller";
-import { authenticate } from "../middleware/auth.middleware";
+} = require("../controllers/project.controller");
 
 const router = Router();
 
 router.post("/", authenticate, createProject);
 router.get("/", authenticate, getMyProjects);
 
-export default router;
+module.exports = router;

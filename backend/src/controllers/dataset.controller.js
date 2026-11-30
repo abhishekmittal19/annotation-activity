@@ -1,33 +1,31 @@
-import mongoose from "mongoose";
-import { createDataset } from "../services/dataset.service";
-import { Dataset } from "../models/dataset.model";
-import { Project } from "../models/project.model";
+const mongoose = require("mongoose");
 
-export async function uploadDataset(req, res) {
-  console.log(res, "8");
-  console.log("MULTER FILE:", req.file);
-  console.log("CONTENT TYPE:", req.headers["content-type"]);
+const { createDataset } = require("../services/dataset.service");
+const { Dataset } = require("../models/dataset.model");
+const { Project } = require("../models/project.model");
+
+async function uploadDataset(req, res) {
   try {
     const userId = req.user?.id;
     const projectId = req.params.projectId;
     const file = req.file;
-    console.log(req.file, "13");
 
     if (!userId) {
-      return res.status(401).json({ message: "Authentication required." });
+      return res.status(401).json({
+        message: "Authentication required.",
+      });
     }
 
-    if (
-      typeof projectId !== "string" ||
-      !mongoose.Types.ObjectId.isValid(projectId)
-    ) {
-      return res.status(400).json({ message: "Invalid project ID." });
+    if (!mongoose.Types.ObjectId.isValid(projectId)) {
+      return res.status(400).json({
+        message: "Invalid project ID.",
+      });
     }
 
     if (!file) {
-      return res
-        .status(400)
-        .json({ message: "Please select a CSV or JSON file." });
+      return res.status(400).json({
+        message: "Please select a CSV or JSON file.",
+      });
     }
 
     const dataset = await createDataset(projectId, file, userId);
@@ -37,6 +35,8 @@ export async function uploadDataset(req, res) {
       dataset,
     });
   } catch (error) {
+    console.error("UPLOAD DATASET ERROR:", error);
+
     const message =
       error instanceof Error ? error.message : "Failed to upload dataset.";
 
@@ -48,20 +48,21 @@ export async function uploadDataset(req, res) {
   }
 }
 
-export async function getProjectDatasets(req, res) {
+async function getProjectDatasets(req, res) {
   try {
     const userId = req.user?.id;
     const projectId = req.params.projectId;
 
     if (!userId) {
-      return res.status(401).json({ message: "Authentication required." });
+      return res.status(401).json({
+        message: "Authentication required.",
+      });
     }
 
-    if (
-      typeof projectId !== "string" ||
-      !mongoose.Types.ObjectId.isValid(projectId)
-    ) {
-      return res.status(400).json({ message: "Invalid project ID." });
+    if (!mongoose.Types.ObjectId.isValid(projectId)) {
+      return res.status(400).json({
+        message: "Invalid project ID.",
+      });
     }
 
     const project = await Project.findOne({
@@ -75,12 +76,21 @@ export async function getProjectDatasets(req, res) {
       });
     }
 
-    const datasets = await Dataset.find({ projectId }).sort({ createdAt: -1 });
+    const datasets = await Dataset.find({ projectId }).sort({
+      createdAt: -1,
+    });
 
     return res.status(200).json({ datasets });
-  } catch {
+  } catch (error) {
+    console.error("GET PROJECT DATASETS ERROR:", error);
+
     return res.status(500).json({
       message: "Failed to retrieve datasets.",
     });
   }
 }
+
+module.exports = {
+  uploadDataset,
+  getProjectDatasets,
+};

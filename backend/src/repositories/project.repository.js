@@ -1,8 +1,7 @@
-import { Project } from "../models/project.model";
+const { Project } = require("../models/project.model");
 
-export class ProjectRepository {
+class ProjectRepository {
   async create(data) {
-    console.log(data) 
     return Project.create(data);
   }
 
@@ -18,3 +17,5 @@ export class ProjectRepository {
     return Project.find().sort({ createdAt: -1 });
   }
 }
+
+module.exports = { ProjectRepository };

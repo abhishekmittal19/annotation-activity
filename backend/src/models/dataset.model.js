@@ -1,4 +1,5 @@
-import { Schema, model } from "mongoose";
+const mongoose = require("mongoose");
+const { Schema } = mongoose;
 
 const datasetSchema = new Schema(
   {
@@ -40,4 +41,6 @@ const datasetSchema = new Schema(
   },
 );
 
-export const Dataset = model("Dataset", datasetSchema);
+const Dataset = mongoose.model("Dataset", datasetSchema);
+
+module.exports = { Dataset };

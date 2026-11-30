@@ -1,9 +1,8 @@
-import { Request, Response } from "express";
-import { ProjectService } from "../services/project.service";
+const { ProjectService } = require("../services/project.service");
 
 const service = new ProjectService();
 
-export const createProject = async (req: Request, res: Response) => {
+const createProject = async (req, res) => {
   try {
     const userId = req.user?.id;
 
@@ -26,7 +25,7 @@ export const createProject = async (req: Request, res: Response) => {
       message: "Project created successfully",
       project,
     });
-  } catch (error: any) {
+  } catch (error) {
     if (
       error.message === "Project name is required" ||
       error.message === "Please select a valid annotation type"
@@ -44,9 +43,9 @@ export const createProject = async (req: Request, res: Response) => {
   }
 };
 
-export const getMyProjects = async (req: Request, res: Response) => {
+const getMyProjects = async (req, res) => {
   try {
-    const userId = (req as any).user?.id;
+    const userId = req.user?.id;
 
     if (!userId) {
       return res.status(401).json({
@@ -64,4 +63,9 @@ export const getMyProjects = async (req: Request, res: Response) => {
       message: "Unable to retrieve projects",
     });
   }
+};
+
+module.exports = {
+  createProject,
+  getMyProjects,
 };

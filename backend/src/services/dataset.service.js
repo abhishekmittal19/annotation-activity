@@ -1,5 +1,5 @@
-import { Dataset } from "../models/dataset.model";
-import { Project } from "../models/project.model";
+const { Dataset } = require("../models/dataset.model");
+const { Project } = require("../models/project.model");
 
 function parseCsv(content) {
   const rows = [];
@@ -92,7 +92,8 @@ function parseJson(content) {
 
   return parsed;
 }
-export async function createDataset(projectId, file, userId) {
+
+async function createDataset(projectId, file, userId) {
   if (!file || !file.buffer || file.size === 0) {
     throw new Error("Please upload a non-empty file.");
   }
@@ -138,3 +139,5 @@ export async function createDataset(projectId, file, userId) {
     uploadedBy: userId,
   });
 }
+
+module.exports = { createDataset };

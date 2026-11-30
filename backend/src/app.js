@@ -9,6 +9,8 @@ const notificationRoutes = require("./routes/notification.routes");
 const userRoutes = require("./routes/user.routes");
 const analyticsRoutes = require("./routes/analytics.routes");
 const annotationRoutes = require("./routes/annotation.routes");
+const projectRoutes = require("./routes/project.routes");
+const datasetRoutes = require("./routes/dataset.routes");
 
 const app = express();
 
@@ -32,7 +34,8 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api", annotationRoutes);
-
+app.use("/api/projects", projectRoutes);
+app.use("/api/datasets", datasetRoutes);
 // Health check
 app.get("/", (req, res) => {
   res.status(200).json({

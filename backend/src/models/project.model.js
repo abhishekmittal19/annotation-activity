@@ -1,6 +1,6 @@
-import { Schema, model } from "mongoose";
+const mongoose = require("mongoose");
 
-const projectSchema = new Schema(
+const projectSchema = new mongoose.Schema(
   {
     name: {
       type: String,
@@ -10,20 +10,14 @@ const projectSchema = new Schema(
     description: {
       type: String,
       default: "",
-      trim: true,
     },
     taskType: {
       type: String,
       required: true,
       enum: ["text-classification", "image-annotation", "text-annotation"],
     },
-    status: {
-      type: String,
-      enum: ["draft", "active", "completed"],
-      default: "draft",
-    },
     createdBy: {
-      type: Schema.Types.ObjectId,
+      type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
     },
@@ -33,4 +27,6 @@ const projectSchema = new Schema(
   },
 );
 
-export const Project = model("Project", projectSchema);
+const Project = mongoose.model("Project", projectSchema);
+
+module.exports = { Project };
