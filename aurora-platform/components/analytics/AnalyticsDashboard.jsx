@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { MOCK_METRICS } from "@/lib/api/mockData";
+
 import {
   BarChart3,
   TrendingUp,

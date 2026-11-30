@@ -7,6 +7,7 @@ const axiosInstance = axios.create({
 
 export const apiClient = {
   get: async (url, config) => {
+    console.log(url,config,"<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<10")
     const response = await axiosInstance.get(url, {
       params: config?.params,
     });

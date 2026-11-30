@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { MOCK_USERS } from "@/lib/api/mockData";
+
 import { Users, Shield, Award, CheckSquare, Zap, Filter } from "lucide-react";
 
 export default function TeamRoster() {

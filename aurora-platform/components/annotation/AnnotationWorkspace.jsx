@@ -16,7 +16,6 @@ import {
   redo,
 } from "@/store/annotationSlice";
 import { tasksApi } from "@/lib/api/tasks";
-import { MOCK_TASKS } from "@/lib/api/mockData";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { WorkflowTimeline } from "@/components/shared/WorkflowTimeline";
 import {
@@ -55,10 +54,11 @@ export function AnnotationWorkspace({ taskId }) {
     zoomLevel,
   } = useAppSelector((state) => state.annotation);
 
-  const [activeTask, setActiveTask] = useState(MOCK_TASKS[0]);
+  const [activeTask, setActiveTask] = useState(null);
+  const [activeTaskId, setActiveTaskId] = useState(taskId || null);
+
+  const [tasks, setTasks] = useState([]);
   const [isLoadingTask, setIsLoadingTask] = useState(false);
-  console.log(isLoadingTask,">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
-  const [tasks, setTasks] = useState(MOCK_TASKS);
   const [timeSpent, setTimeSpent] = useState(252);
   const [isSaving, setIsSaving] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -69,21 +69,21 @@ export function AnnotationWorkspace({ taskId }) {
   const [startPos, setStartPos] = useState(null);
   const [currentBox, setCurrentBox] = useState(null);
   useEffect(() => {
-    if (!taskId) return;
+    if (!activeTaskId) {
+      setActiveTask(null);
+      return;
+    }
 
     const loadTask = async () => {
       setIsLoadingTask(true);
 
       try {
-        const task = await tasksApi.getTaskById(taskId);
+        const task = await tasksApi.getTaskById(activeTaskId);
 
-        setActiveTask((current) => ({
-          ...current,
-          ...task,
-          id: task.id,
-        }));
+        setActiveTask(task);
       } catch (error) {
         console.error("Failed to load task:", error);
+        setActiveTask(null);
         setNotification("Failed to load task");
       } finally {
         setIsLoadingTask(false);
@@ -91,19 +91,24 @@ export function AnnotationWorkspace({ taskId }) {
     };
 
     loadTask();
-  }, [taskId]);
+  }, [activeTaskId]);
 
   useEffect(() => {
     const loadTasks = async () => {
+      setIsLoadingTask(true);
       try {
         const response = await tasksApi.getTasks({
           page: 1,
           pageSize: 20,
         });
 
-        setTasks(response.items);
+        setTasks(response.items || []);
       } catch (error) {
         console.error("Failed to load tasks:", error);
+        setTasks([]);
+        setNotification("Failed to load tasks from server");
+      } finally {
+        setIsLoadingTask(false);
       }
     };
 
@@ -111,11 +116,13 @@ export function AnnotationWorkspace({ taskId }) {
   }, []);
 
   useEffect(() => {
-    if (!taskId) return;
+    if (!activeTaskId) return;
 
     const loadAnnotations = async () => {
       try {
-        const records = await annotationsApi.getByTask(taskId);
+        dispatch(setInitialAnnotations([]));
+
+        const records = await annotationsApi.getByTask(activeTaskId);
 
         const mappedAnnotations = records.map((record) => ({
           id: record._id,
@@ -138,11 +145,12 @@ export function AnnotationWorkspace({ taskId }) {
         dispatch(setInitialAnnotations(mappedAnnotations));
       } catch (error) {
         console.error("Failed to load annotations:", error);
+        dispatch(setInitialAnnotations([]));
       }
     };
 
     loadAnnotations();
-  }, [taskId, dispatch]);
+  }, [activeTaskId, dispatch]);
   // Initialize active task annotations
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -246,7 +254,6 @@ export function AnnotationWorkspace({ taskId }) {
             const user = JSON.parse(storedUser);
 
             const created = await annotationsApi.create(taskId, {
-              
               type: "bounding_box",
               label: annotation.label,
               data,
@@ -377,7 +384,7 @@ export function AnnotationWorkspace({ taskId }) {
               {tasks.map((task) => (
                 <button
                   key={task.id}
-                  onClick={() => setActiveTask(task)}
+                  onClick={() => setActiveTask(task.id || task._id)}
                   className={`w-full text-left p-2.5 rounded-lg border text-xs transition-all ${
                     activeTask.id === task.id
                       ? "bg-slate-800 border-cyan-500/60 shadow-sm shadow-cyan-500/10"
@@ -404,7 +411,7 @@ export function AnnotationWorkspace({ taskId }) {
 
           {/* Rework Alert if Task is Rejected */}
           {activeTask.status === "REWORK_REQUIRED" &&
-            activeTask.revisions[0]?.reviewerFeedback && (
+            activeTask.revisions?.[0]?.reviewerFeedback && (
               <div className="p-3 bg-amber-950/60 border border-amber-500/60 rounded-lg text-xs space-y-1">
                 <div className="flex items-center gap-1.5 font-bold text-amber-300">
                   <AlertTriangle className="w-4 h-4 shrink-0" />

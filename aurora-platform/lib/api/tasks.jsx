@@ -1,9 +1,8 @@
 "use client";
 
 import { apiClient } from "./client";
-import { MOCK_TASKS } from "./mockData";
 
-const localTasksState = [...MOCK_TASKS];
+
 
 export const tasksApi = {
   getTasks: async (params) => {
@@ -16,6 +15,7 @@ export const tasksApi = {
           ]),
         ),
       });
+      console.log(response,"19")
 
       return response.data;
     } catch {
