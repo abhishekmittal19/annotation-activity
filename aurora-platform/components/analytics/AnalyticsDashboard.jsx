@@ -80,41 +80,22 @@ export function AnalyticsDashboard() {
 
       {/* KPI Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="p-5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
-          <span className="text-xs text-slate-400">
-            Total Completed Annotations
-          </span>
-          <p className="text-2xl font-extrabold text-slate-100">
-            {MOCK_METRICS.completedCount.toLocaleString()}
-          </p>
-          <p className="text-xs text-emerald-400 font-medium">
-            +15.2% vs last month
-          </p>
-        </div>
-
-        <div className="p-5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
-          <span className="text-xs text-slate-400">Quality Index (Score)</span>
-          <p className="text-2xl font-extrabold text-emerald-400">98.4 / 100</p>
-          <p className="text-xs text-slate-400">First-pass accuracy</p>
-        </div>
-
-        <div className="p-5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
-          <span className="text-xs text-slate-400">Rejection Defect Rate</span>
-          <p className="text-2xl font-extrabold text-rose-400">
-            {MOCK_METRICS.rejectionRate}%
-          </p>
-          <p className="text-xs text-emerald-400">-0.8% MoM improvement</p>
-        </div>
-
-        <div className="p-5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
-          <span className="text-xs text-slate-400">Mean Annotation Time</span>
-          <p className="text-2xl font-extrabold text-cyan-300">
-            {MOCK_METRICS.avgAnnotationTimeMinutes}m
-          </p>
-          <p className="text-xs text-slate-400">
-            MTTR Review: {MOCK_METRICS.avgReviewTimeMinutes}m
-          </p>
-        </div>
+        {[
+          "Total Completed Annotations",
+          "Quality Index (Score)",
+          "Rejection Defect Rate",
+          "Mean Annotation Time",
+        ].map((title) => (
+          <div
+            key={title}
+            className="p-5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2"
+          >
+            <span className="text-xs text-slate-400">{title}</span>
+            <p className="text-sm text-slate-500">
+              Real analytics data is not available yet.
+            </p>
+          </div>
+        ))}
       </div>
 
       {/* Charts Grid */}

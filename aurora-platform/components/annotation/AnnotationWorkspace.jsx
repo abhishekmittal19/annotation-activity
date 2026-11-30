@@ -69,17 +69,13 @@ export function AnnotationWorkspace({ taskId }) {
   const [startPos, setStartPos] = useState(null);
   const [currentBox, setCurrentBox] = useState(null);
   useEffect(() => {
-    if (!activeTaskId) {
-      setActiveTask(null);
-      return;
-    }
+    if (!activeTaskId) return;
 
     const loadTask = async () => {
       setIsLoadingTask(true);
 
       try {
         const task = await tasksApi.getTaskById(activeTaskId);
-
         setActiveTask(task);
       } catch (error) {
         console.error("Failed to load task:", error);
@@ -92,6 +88,7 @@ export function AnnotationWorkspace({ taskId }) {
 
     loadTask();
   }, [activeTaskId]);
+
 
   useEffect(() => {
     const loadTasks = async () => {
@@ -384,7 +381,7 @@ export function AnnotationWorkspace({ taskId }) {
               {tasks.map((task) => (
                 <button
                   key={task.id}
-                  onClick={() => setActiveTask(task.id || task._id)}
+                  onClick={() => setActiveTaskId(task.id || task._id)}
                   className={`w-full text-left p-2.5 rounded-lg border text-xs transition-all ${
                     activeTask.id === task.id
                       ? "bg-slate-800 border-cyan-500/60 shadow-sm shadow-cyan-500/10"
