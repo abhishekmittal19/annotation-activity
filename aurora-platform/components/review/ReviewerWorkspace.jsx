@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { tasksApi } from "@/lib/api/tasks";
 
@@ -24,9 +24,61 @@ import {
 } from "lucide-react";
 
 export function ReviewerWorkspace() {
-  const [activeTask, setActiveTask] = useState(MOCK_TASKS[1]); // AUR-84921 submitted task
+  const [activeTask, setActiveTask] = useState(null); // AUR-84921 submitted task
+  const [tasks, setTasks] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [diffMode, setDiffMode] = useState("OVERLAY");
   const [activeRevision, setActiveRevision] = useState(1);
+
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadReviewTasks = async () => {
+      try {
+        setIsLoading(true);
+        setLoadError("");
+
+        const response = await tasksApi.getTasks({
+          status: "submitted",
+          page: 1,
+          pageSize: 50,
+        });
+
+        const items = (response.items || []).map((task) => ({
+          ...task,
+          id: task.id,
+          assigneeName: task.assignee?.name || "Unassigned",
+          imageUrl: task.meta?.imageUrl || "",
+          annotations: task.annotations || [],
+          revisionVersion: task.revisionVersion || 1,
+          slaDeadline: task.slaDeadline || task.updatedAt,
+        }));
+
+        if (!cancelled) {
+          setTasks(items);
+          setActiveTask(items[0] || null);
+        }
+      } catch (error) {
+        console.error("Failed to load review queue:", error);
+
+        if (!cancelled) {
+          setLoadError("Unable to load submitted tasks.");
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    loadReviewTasks();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // QA Checklist State
   const [checklist, setChecklist] = useState({
@@ -50,8 +102,7 @@ export function ReviewerWorkspace() {
     "Loose Bounding Box / Boundary Padding",
   );
   const [severity, setSeverity] = useState("MAJOR");
-  const [problematicObjectId, setProblematicObjectId] =
-    useState("box-101");
+  const [problematicObjectId, setProblematicObjectId] = useState("box-101");
   const [detailedFeedback, setDetailedFeedback] = useState(
     "Bounding box #1 has excessive margin padding on the top and right edges. Please snap boundaries tightly to the vehicle contour per Section 3.2.",
   );
@@ -97,6 +148,23 @@ export function ReviewerWorkspace() {
       alert("Error submitting rejection");
     }
   };
+
+
+  if (isLoading) {
+    return <div className="p-6 text-slate-300">Loading submitted tasks...</div>;
+  }
+
+  if (loadError) {
+    return <div className="p-6 text-rose-400">{loadError}</div>;
+  }
+
+  if (!activeTask) {
+    return (
+      <div className="p-6 text-slate-300">
+        No submitted tasks are waiting for review.
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen xl:h-[calc(100vh-6.5rem)] space-y-3">
@@ -146,7 +214,7 @@ export function ReviewerWorkspace() {
             </h2>
 
             <div className="space-y-2">
-              {MOCK_TASKS.map((task) => (
+              {tasks.map((task) => (
                 <button
                   key={task.id}
                   onClick={() => setActiveTask(task)}
@@ -474,24 +542,22 @@ export function ReviewerWorkspace() {
                   Defect Severity
                 </label>
                 <div className="flex gap-2">
-                  {(["MINOR", "MAJOR", "CRITICAL"]).map(
-                    (s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        onClick={() => setSeverity(s)}
-                        className={`flex-1 py-1.5 rounded-lg border text-xs font-bold transition-all ${
-                          severity === s
-                            ? s === "CRITICAL"
-                              ? "bg-rose-950 border-rose-500 text-rose-300"
-                              : "bg-amber-950 border-amber-500 text-amber-300"
-                            : "bg-slate-950 border-slate-800 text-slate-400"
-                        }`}
-                      >
-                        {s}
-                      </button>
-                    ),
-                  )}
+                  {["MINOR", "MAJOR", "CRITICAL"].map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setSeverity(s)}
+                      className={`flex-1 py-1.5 rounded-lg border text-xs font-bold transition-all ${
+                        severity === s
+                          ? s === "CRITICAL"
+                            ? "bg-rose-950 border-rose-500 text-rose-300"
+                            : "bg-amber-950 border-amber-500 text-amber-300"
+                          : "bg-slate-950 border-slate-800 text-slate-400"
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
                 </div>
               </div>
 

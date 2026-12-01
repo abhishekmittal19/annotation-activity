@@ -17,8 +17,10 @@ const io = new Server(server, {
 app.set("io", io);
 
 io.use((socket, next) => {
+  console.log(socket, next)
   try {
     const token = socket.handshake.auth?.token;
+    console.log(token)
 
     if (!token) {
       return next(new Error("Authentication required"));

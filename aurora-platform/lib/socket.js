@@ -3,6 +3,7 @@ import { io } from "socket.io-client";
 let socket = null;
 
 export const connectSocket = async () => {
+  console.log(connectSocket);
   if (socket?.connected) {
     return socket;
   }
@@ -16,12 +17,22 @@ export const connectSocket = async () => {
     method: "POST",
     credentials: "include",
   });
+  const responseData = await response.json().catch(() => ({}));
+  console.log("Socket token response:", {
+    status: response.status,
+    data: responseData,
+  });
 
   if (!response.ok) {
-    throw new Error("Socket authentication failed");
+    throw new Error(
+      responseData.message || `Socket token request failed: ${response.status}`,
+    );
   }
 
-  const { token } = await response.json();
+  const { token } = await responseData
+  if (!token) {
+    throw new Error("Socket token is missing from the response");
+  }
 
   socket = io(process.env.NEXT_PUBLIC_SOCKET_URL, {
     transports: ["websocket"],
