@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-
 import {
   Hourglass,
   UserCheck,
@@ -14,102 +13,80 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+const STATUS_CONFIG = {
+  PENDING: {
+    label: "Pending",
+    icon: Hourglass,
+    pill: "bg-zinc-500/10 text-zinc-300 border-zinc-500/25",
+    dot: "bg-zinc-400",
+  },
+  ASSIGNED: {
+    label: "Assigned",
+    icon: UserCheck,
+    pill: "bg-indigo-500/12 text-indigo-300 border-indigo-500/25",
+    dot: "bg-indigo-400",
+  },
+  IN_PROGRESS: {
+    label: "In Progress",
+    icon: Zap,
+    pill: "bg-violet-500/15 text-violet-200 border-violet-500/35",
+    dot: "bg-violet-400 animate-pulse",
+  },
+  SUBMITTED: {
+    label: "Submitted",
+    icon: Send,
+    pill: "bg-sky-500/12 text-sky-300 border-sky-500/25",
+    dot: "bg-sky-400",
+  },
+  UNDER_REVIEW: {
+    label: "Under Review",
+    icon: Search,
+    pill: "bg-fuchsia-500/12 text-fuchsia-300 border-fuchsia-500/30",
+    dot: "bg-fuchsia-400",
+  },
+  APPROVED: {
+    label: "Approved",
+    icon: CheckCircle2,
+    pill: "bg-emerald-500/12 text-emerald-300 border-emerald-500/30",
+    dot: "bg-emerald-400",
+  },
+  REJECTED: {
+    label: "Rejected",
+    icon: XCircle,
+    pill: "bg-rose-500/12 text-rose-300 border-rose-500/30",
+    dot: "bg-rose-400",
+  },
+  REWORK_REQUIRED: {
+    label: "Rework Required",
+    icon: RotateCcw,
+    pill: "bg-amber-500/12 text-amber-300 border-amber-500/30",
+    dot: "bg-amber-400",
+  },
+  COMPLETED: {
+    label: "Completed",
+    icon: ShieldCheck,
+    pill: "bg-teal-500/12 text-teal-300 border-teal-500/30",
+    dot: "bg-teal-400",
+  },
+};
+
 export function StatusBadge({
   status,
   size = "md",
   showIcon = true,
   className = "",
 }) {
-  const getStatusConfig = (status) => {
-    switch (status) {
-      case "PENDING":
-        return {
-          label: "Pending",
-          icon: Hourglass,
-          bg: "bg-slate-800/80",
-          text: "text-slate-300",
-          border: "border-slate-600 border-dashed",
-        };
-      case "ASSIGNED":
-        return {
-          label: "Assigned",
-          icon: UserCheck,
-          bg: "bg-indigo-950/60",
-          text: "text-indigo-300",
-          border: "border-indigo-700/60 border-dotted",
-        };
-      case "IN_PROGRESS":
-        return {
-          label: "In Progress",
-          icon: Zap,
-          bg: "bg-cyan-950/60",
-          text: "text-cyan-300",
-          border: "border-cyan-500/80 border-solid animate-pulse",
-        };
-      case "SUBMITTED":
-        return {
-          label: "Submitted",
-          icon: Send,
-          bg: "bg-blue-950/60",
-          text: "text-blue-300",
-          border: "border-blue-500/80 border-solid",
-        };
-      case "UNDER_REVIEW":
-        return {
-          label: "Under Review",
-          icon: Search,
-          bg: "bg-purple-950/60",
-          text: "text-purple-300",
-          border: "border-purple-500/80 border-solid",
-        };
-      case "APPROVED":
-        return {
-          label: "Approved",
-          icon: CheckCircle2,
-          bg: "bg-emerald-950/60",
-          text: "text-emerald-300",
-          border: "border-emerald-500/80 border-solid",
-        };
-      case "REJECTED":
-        return {
-          label: "Rejected",
-          icon: XCircle,
-          bg: "bg-rose-950/60",
-          text: "text-rose-300",
-          border: "border-rose-500/80 border-solid",
-        };
-      case "REWORK_REQUIRED":
-        return {
-          label: "Rework Required",
-          icon: RotateCcw,
-          bg: "bg-amber-950/60",
-          text: "text-amber-300",
-          border: "border-amber-500/80 border-solid",
-        };
-      case "COMPLETED":
-        return {
-          label: "Completed",
-          icon: ShieldCheck,
-          bg: "bg-teal-950/60",
-          text: "text-teal-300",
-          border: "border-teal-500/80 border-double",
-        };
-      default:
-        return {
-          label: status,
-          icon: Hourglass,
-          bg: "bg-slate-800",
-          text: "text-slate-300",
-          border: "border-slate-600",
-        };
-    }
+  const normalized = typeof status === "string" ? status.toUpperCase() : status;
+  const config = STATUS_CONFIG[normalized] || {
+    label: status || "Unknown",
+    icon: Hourglass,
+    pill: "bg-white/[0.05] text-zinc-300 border-white/[0.12]",
+    dot: "bg-zinc-400",
   };
-
-  const config = getStatusConfig(status);
   const IconComponent = config.icon;
 
   const sizeClasses = {
-    sm: "text-xs px-2 py-0.5 gap-1",
+    sm: "text-[11px] px-2 py-0.5 gap-1.5",
     md: "text-xs px-2.5 py-1 gap-1.5 font-medium",
     lg: "text-sm px-3 py-1.5 gap-2 font-semibold",
   };
@@ -122,10 +99,13 @@ export function StatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center rounded-md border ${config.bg} ${config.text} ${config.border} ${sizeClasses[size]} ${className}`}
-      title={`Task Status: ${config.label}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-full border font-medium tracking-tight transition-colors ${config.pill} ${sizeClasses[size] || sizeClasses.md} ${className}`}
     >
-      {showIcon && <IconComponent className={iconSizes[size]} />}
+      {showIcon ? (
+        <IconComponent className={`${iconSizes[size] || iconSizes.md} shrink-0`} />
+      ) : (
+        <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${config.dot}`} />
+      )}
       <span>{config.label}</span>
     </span>
   );

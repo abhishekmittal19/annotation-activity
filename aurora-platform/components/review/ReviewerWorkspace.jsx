@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useAppDispatch, useAppSelector } from "@/store";
 import { tasksApi } from "@/lib/api/tasks";
 
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -11,26 +10,20 @@ import {
   ShieldCheck,
   XCircle,
   CheckCircle2,
-  AlertTriangle,
-  RotateCcw,
   Eye,
   Layers,
-  MessageSquare,
   Clock,
   Star,
-  User,
   Sliders,
-  Check,
+  X,
 } from "lucide-react";
 
 export function ReviewerWorkspace() {
-  const [activeTask, setActiveTask] = useState(null); // AUR-84921 submitted task
+  const [activeTask, setActiveTask] = useState(null);
   const [tasks, setTasks] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [diffMode, setDiffMode] = useState("OVERLAY");
-  const [activeRevision, setActiveRevision] = useState(1);
-
 
   useEffect(() => {
     let cancelled = false;
@@ -62,7 +55,6 @@ export function ReviewerWorkspace() {
         }
       } catch (error) {
         console.error("Failed to load review queue:", error);
-
         if (!cancelled) {
           setLoadError("Unable to load submitted tasks.");
         }
@@ -80,7 +72,6 @@ export function ReviewerWorkspace() {
     };
   }, []);
 
-  // QA Checklist State
   const [checklist, setChecklist] = useState({
     correctLabels: true,
     correctBoundaries: true,
@@ -89,20 +80,14 @@ export function ReviewerWorkspace() {
     guidelinesFollowed: true,
   });
 
-  // Modal States
   const [showApprovalModal, setShowApprovalModal] = useState(false);
   const [showRejectionModal, setShowRejectionModal] = useState(false);
-
-  // Approval Form
   const [qualityRating, setQualityRating] = useState(5);
-  const [approvalNotes, setApprovalNotes] = useState("");
 
-  // Rejection Form
   const [rejectionReason, setRejectionReason] = useState(
     "Loose Bounding Box / Boundary Padding",
   );
   const [severity, setSeverity] = useState("MAJOR");
-  const [problematicObjectId, setProblematicObjectId] = useState("box-101");
   const [detailedFeedback, setDetailedFeedback] = useState(
     "Bounding box #1 has excessive margin padding on the top and right edges. Please snap boundaries tightly to the vehicle contour per Section 3.2.",
   );
@@ -140,124 +125,145 @@ export function ReviewerWorkspace() {
       });
       setActiveTask({ ...activeTask, status: "REWORK_REQUIRED" });
       setShowRejectionModal(false);
-      setNotification(
-        "Task rejected. Rework package sent to Annotator Alex Rivera.",
-      );
+      setNotification("Task rejected. Rework package sent to Annotator.");
       setTimeout(() => setNotification(null), 4000);
     } catch {
       alert("Error submitting rejection");
     }
   };
 
-
   if (isLoading) {
-    return <div className="p-6 text-slate-300">Loading submitted tasks...</div>;
+    return (
+      <div className="space-y-3 animate-pulse">
+        <div className="h-20 rounded-2xl border border-white/[0.06] bg-[#0b0b13]" />
+        <div className="h-[520px] rounded-2xl border border-white/[0.06] bg-[#0b0b13]" />
+      </div>
+    );
   }
 
   if (loadError) {
-    return <div className="p-6 text-rose-400">{loadError}</div>;
+    return (
+      <div className="rounded-2xl border border-rose-500/25 bg-rose-500/10 p-6 text-xs text-rose-300">
+        {loadError}
+      </div>
+    );
   }
 
   if (!activeTask) {
     return (
-      <div className="p-6 text-slate-300">
-        No submitted tasks are waiting for review.
+      <div className="rounded-2xl border border-dashed border-white/[0.12] bg-[#0b0b13] p-12 text-center space-y-2">
+        <ShieldCheck className="mx-auto h-6 w-6 text-fuchsia-400" />
+        <h2 className="text-sm font-semibold text-white">
+          Review queue is clear
+        </h2>
+        <p className="text-xs text-zinc-400">
+          No submitted tasks are waiting for QA review right now.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col min-h-screen xl:h-[calc(100vh-6.5rem)] space-y-3">
-      {/* Header Bar */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-mono font-bold text-cyan-400 text-sm">
-                {activeTask.id}
-              </span>
-              <h1 className="text-sm font-bold text-slate-100">
-                {activeTask.title}
-              </h1>
-              <StatusBadge status={activeTask.status} size="sm" />
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-700">
-                QA Review Mode
-              </span>
-            </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Annotator:{" "}
-              <span className="text-slate-200 font-semibold">
-                {activeTask.assigneeName}
-              </span>{" "}
-              (96.4% QA Pass Rate) | SLA Deadline:{" "}
-              <span className="text-slate-300 font-mono">
-                {new Date(activeTask.slaDeadline).toLocaleDateString()}
-              </span>
-            </p>
+    <div className="flex flex-col min-h-[calc(100vh-6rem)] xl:h-[calc(100vh-6rem)] gap-3">
+      <div className="rounded-2xl border border-white/[0.07] bg-[#0b0b13] px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="rounded-md border border-violet-500/25 bg-violet-500/12 px-2 py-0.5 font-mono text-xs font-semibold text-violet-300">
+              {activeTask.id}
+            </span>
+            <h1 className="text-sm font-semibold text-white truncate">
+              {activeTask.title}
+            </h1>
+            <StatusBadge status={activeTask.status} size="sm" />
+            <span className="rounded-full border border-fuchsia-500/30 bg-fuchsia-500/12 px-2 py-0.5 text-[10px] font-semibold text-fuchsia-300">
+              QA Review Mode
+            </span>
           </div>
+          <p className="mt-1 text-[11px] text-zinc-400">
+            Annotator:{" "}
+            <span className="font-medium text-zinc-200">
+              {activeTask.assigneeName}
+            </span>{" "}
+            (96.4% QA Pass Rate)
+            <span className="mx-2 text-zinc-700">·</span>
+            SLA:{" "}
+            <span className="font-mono text-zinc-300 tabular-nums">
+              {new Date(activeTask.slaDeadline).toLocaleDateString()}
+            </span>
+          </p>
         </div>
 
-        {/* Workflow Timeline Header */}
-        <div className="w-full md:w-auto overflow-x-auto min-w-0">
+        <div className="w-full lg:w-auto overflow-x-auto min-w-0">
           <WorkflowTimeline currentStatus={activeTask.status} />
         </div>
       </div>
 
-      {/* Main Responsive Reviewer Workspace */}
       <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-3 min-h-0">
-        {/* LEFT PANEL: Review Queue & Revision Switcher */}
-        <div className="col-span-1 md:col-span-4 xl:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col justify-between overflow-y-auto max-h-60 md:max-h-none space-y-3">
+        <div className="col-span-1 md:col-span-4 xl:col-span-2 rounded-2xl border border-white/[0.07] bg-[#0b0b13] p-3 flex flex-col justify-between overflow-y-auto max-h-60 md:max-h-none space-y-3">
           <div>
-            <h2 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-purple-400" />
-              Review Queue
+            <h2 className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+              <Layers className="h-3.5 w-3.5 text-fuchsia-400" />
+              Review Queue ({tasks.length})
             </h2>
 
-            <div className="space-y-2">
-              {tasks.map((task) => (
-                <button
-                  key={task.id}
-                  onClick={() => setActiveTask(task)}
-                  className={`w-full text-left p-2.5 rounded-lg border text-xs transition-all ${
-                    activeTask.id === task.id
-                      ? "bg-slate-800 border-purple-500/60 shadow-sm shadow-purple-500/10"
-                      : "bg-slate-950 border-slate-800 hover:bg-slate-800/50"
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-mono font-bold text-cyan-400 text-[11px]">
-                      {task.id}
-                    </span>
-                    <StatusBadge
-                      status={task.status}
-                      size="sm"
-                      showIcon={false}
-                    />
-                  </div>
-                  <p className="font-medium text-slate-200 line-clamp-1">
-                    {task.title}
-                  </p>
-                </button>
-              ))}
+            <div className="space-y-1.5">
+              {tasks.map((task) => {
+                const isActive = activeTask.id === task.id;
+                return (
+                  <button
+                    key={task.id}
+                    type="button"
+                    onClick={() => setActiveTask(task)}
+                    className={`w-full rounded-xl border p-2.5 text-left text-xs transition-all ${
+                      isActive
+                        ? "border-fuchsia-500/45 bg-fuchsia-500/[0.1] shadow-sm shadow-fuchsia-500/10"
+                        : "border-white/[0.06] bg-[#07070d] hover:border-white/[0.12] hover:bg-white/[0.03]"
+                    }`}
+                  >
+                    <div className="mb-1 flex items-center justify-between gap-1">
+                      <span className="font-mono text-[11px] font-semibold text-violet-300 truncate">
+                        {task.id}
+                      </span>
+                      <StatusBadge
+                        status={task.status}
+                        size="sm"
+                        showIcon={false}
+                      />
+                    </div>
+                    <p className="line-clamp-1 font-medium text-zinc-200">
+                      {task.title}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Previous Revision Diff Controls */}
-          <div className="p-3 bg-slate-950 border border-slate-800 rounded-lg space-y-2 text-xs">
-            <h3 className="font-bold text-purple-300 flex items-center gap-1.5">
-              <Sliders className="w-3.5 h-3.5" />
+          <div className="rounded-xl border border-white/[0.07] bg-[#07070d] p-3 space-y-2 text-xs">
+            <h3 className="flex items-center gap-1.5 font-semibold text-fuchsia-300">
+              <Sliders className="h-3.5 w-3.5" />
               Revision Diff Engine
             </h3>
-            <div className="flex items-center gap-1 bg-slate-900 p-1 rounded border border-slate-800">
+            <div className="flex items-center gap-1 rounded-lg border border-white/[0.07] bg-[#0b0b13] p-1">
               <button
+                type="button"
                 onClick={() => setDiffMode("OVERLAY")}
-                className={`flex-1 py-1 text-[10px] font-bold rounded ${diffMode === "OVERLAY" ? "bg-purple-950 text-purple-300 border border-purple-700" : "text-slate-400"}`}
+                className={`flex-1 rounded-md py-1 text-[10px] font-semibold transition-colors ${
+                  diffMode === "OVERLAY"
+                    ? "bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-500/30"
+                    : "text-zinc-400 hover:text-zinc-200"
+                }`}
               >
                 Ghost Overlay
               </button>
               <button
+                type="button"
                 onClick={() => setDiffMode("SPLIT")}
-                className={`flex-1 py-1 text-[10px] font-bold rounded ${diffMode === "SPLIT" ? "bg-purple-950 text-purple-300 border border-purple-700" : "text-slate-400"}`}
+                className={`flex-1 rounded-md py-1 text-[10px] font-semibold transition-colors ${
+                  diffMode === "SPLIT"
+                    ? "bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-500/30"
+                    : "text-zinc-400 hover:text-zinc-200"
+                }`}
               >
                 Side-by-Side
               </button>
@@ -265,35 +271,34 @@ export function ReviewerWorkspace() {
           </div>
         </div>
 
-        {/* CENTER: QA Canvas Viewport */}
-        <div className="col-span-1 md:col-span-8 xl:col-span-7 bg-slate-950 border border-slate-800 rounded-xl relative flex flex-col overflow-hidden min-h-[350px] sm:min-h-[450px]">
-          {/* Top Bar */}
-          <div className="h-10 bg-slate-900 border-b border-slate-800 px-4 flex items-center justify-between text-xs">
+        <div className="col-span-1 md:col-span-8 xl:col-span-7 rounded-2xl border border-white/[0.07] bg-[#07070d] flex flex-col overflow-hidden min-h-[380px] sm:min-h-[460px]">
+          <div className="h-10 border-b border-white/[0.06] bg-[#0b0b13] px-4 flex items-center justify-between text-xs">
             <div className="flex items-center gap-2">
-              <Eye className="w-4 h-4 text-purple-400" />
-              <span className="font-semibold text-slate-200">
+              <Eye className="h-4 w-4 text-fuchsia-400" />
+              <span className="font-medium text-zinc-200">
                 Quality Inspection Canvas
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-slate-400">Diff Mode:</span>
-              <span className="text-[11px] font-bold text-cyan-300">
+              <span className="text-[11px] text-zinc-500">Diff Mode:</span>
+              <span className="rounded-md border border-violet-500/25 bg-violet-500/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-violet-300">
                 {diffMode}
               </span>
             </div>
           </div>
 
-          {/* Viewport */}
-          <div className="flex-1 relative overflow-auto flex items-center justify-center p-4 bg-slate-950">
-            <div className="relative border border-slate-800 shadow-2xl">
+          <div className="flex-1 relative overflow-auto flex items-center justify-center p-5 bg-aurora-dots">
+            <div className="relative rounded-lg border border-white/[0.1] shadow-2xl overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={activeTask.imageUrl}
+                src={
+                  activeTask.imageUrl ||
+                  "https://images.unsplash.com/photo-1508974239320-0a029497e820?w=1200&q=80"
+                }
                 alt="Review Target Viewport"
                 className="max-w-none w-[800px] h-[450px] object-cover pointer-events-none"
               />
 
-              {/* Current Revision Bounding Boxes (Green Solid) */}
               {activeTask.annotations.map((obj) => (
                 <div
                   key={obj.id}
@@ -305,13 +310,12 @@ export function ReviewerWorkspace() {
                   }}
                   className="absolute border-2 border-emerald-400 bg-emerald-500/10"
                 >
-                  <span className="absolute -top-5 left-0 text-[10px] font-bold bg-emerald-500 text-slate-950 px-1.5 py-0.2 rounded-t">
+                  <span className="absolute -top-5 left-0 rounded-t bg-emerald-400 px-1.5 py-0.5 text-[10px] font-bold text-zinc-950">
                     v{activeTask.revisionVersion}: {obj.label}
                   </span>
                 </div>
               ))}
 
-              {/* Previous Revision Ghost Bounding Boxes (Red Dashed) */}
               {diffMode === "OVERLAY" && (
                 <div
                   style={{
@@ -320,9 +324,9 @@ export function ReviewerWorkspace() {
                     width: "360px",
                     height: "195px",
                   }}
-                  className="absolute border-2 border-dashed border-rose-500/70 bg-rose-500/10 pointer-events-none"
+                  className="pointer-events-none absolute border-2 border-dashed border-rose-500/70 bg-rose-500/10"
                 >
-                  <span className="absolute -bottom-5 left-0 text-[9px] font-bold bg-rose-950 text-rose-300 px-1 border border-rose-700 rounded-b">
+                  <span className="absolute -bottom-5 left-0 rounded-b border border-rose-500/40 bg-rose-950/90 px-1.5 py-0.5 text-[9px] font-semibold text-rose-300">
                     v1 Ghost (Rejected)
                   </span>
                 </div>
@@ -331,59 +335,53 @@ export function ReviewerWorkspace() {
           </div>
         </div>
 
-        {/* RIGHT PANEL: Quality Control Inspector & Checklist */}
-        <div className="col-span-1 md:col-span-12 xl:col-span-3 bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col justify-between overflow-y-auto max-h-80 xl:max-h-none space-y-4">
-          <div className="space-y-4">
-            {/* Annotator Profile */}
-            <div className="p-3 bg-slate-950 border border-slate-800 rounded-lg flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center font-bold text-white text-xs">
-                  AR
-                </div>
-                <div>
-                  <p className="font-semibold text-slate-200">
-                    {activeTask.assigneeName || "Alex Rivera"}
-                  </p>
-                  <p className="text-[10px] text-slate-400">
-                    Accuracy: 96.4% | Completed: 342
-                  </p>
-                </div>
+        <div className="col-span-1 md:col-span-12 xl:col-span-3 rounded-2xl border border-white/[0.07] bg-[#0b0b13] p-3.5 flex flex-col justify-between overflow-y-auto max-h-80 xl:max-h-none space-y-4">
+          <div className="space-y-3.5">
+            <div className="rounded-xl border border-white/[0.07] bg-[#07070d] p-3 flex items-center gap-3 text-xs">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-600 text-[11px] font-bold text-white">
+                AR
+              </div>
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-zinc-100">
+                  {activeTask.assigneeName || "Alex Rivera"}
+                </p>
+                <p className="text-[11px] text-zinc-400">
+                  Accuracy: 96.4% · 342 tasks
+                </p>
               </div>
             </div>
 
-            {/* AI vs Human Confidence Gauge */}
-            <div className="p-3 bg-slate-950 border border-slate-800 rounded-lg space-y-2 text-xs">
-              <h4 className="font-bold text-slate-300">Confidence Scores</h4>
+            <div className="rounded-xl border border-white/[0.07] bg-[#07070d] p-3.5 space-y-2.5 text-xs">
+              <h4 className="font-semibold text-zinc-200">Confidence Score</h4>
               <div className="flex justify-between text-[11px]">
-                <span className="text-slate-400">AI Model Score:</span>
-                <span className="font-mono font-bold text-emerald-400">
-                  98.4% Match
+                <span className="text-zinc-400">AI Model Match</span>
+                <span className="font-mono font-semibold text-emerald-400 tabular-nums">
+                  98.4%
                 </span>
               </div>
-              <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div className="bg-emerald-500 h-full w-[98.4%]" />
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                <div className="h-full w-[98.4%] rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-400 to-emerald-400" />
               </div>
             </div>
 
-            {/* Mandatory Quality Control Checklist */}
-            <div className="p-3 bg-slate-950 border border-slate-800 rounded-lg space-y-2.5 text-xs">
-              <h4 className="font-bold text-purple-300 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-purple-400" />
-                Quality Control Rubric Checklist
+            <div className="rounded-xl border border-white/[0.07] bg-[#07070d] p-3.5 space-y-2.5 text-xs">
+              <h4 className="flex items-center gap-1.5 font-semibold text-fuchsia-300">
+                <ShieldCheck className="h-4 w-4 text-fuchsia-400" />
+                QA Rubric Checklist
               </h4>
 
               <div className="space-y-2 text-[11px]">
                 {Object.entries({
                   correctLabels: "All class labels are accurate",
                   correctBoundaries:
-                    "Bounding box boundaries snapped tightly (<3px)",
+                    "Bounding box boundaries snapped (<3px)",
                   noMissingObjects: "No missing objects in viewport",
-                  attributesCorrect: "Occlusion & truncation metadata verified",
-                  guidelinesFollowed: "Project taxonomy guidelines followed",
+                  attributesCorrect: "Occlusion & truncation verified",
+                  guidelinesFollowed: "Project taxonomy rules followed",
                 }).map(([key, label]) => (
                   <label
                     key={key}
-                    className="flex items-center gap-2 cursor-pointer text-slate-300 hover:text-white"
+                    className="flex cursor-pointer items-start gap-2 text-zinc-300 hover:text-white"
                   >
                     <input
                       type="checkbox"
@@ -391,136 +389,157 @@ export function ReviewerWorkspace() {
                       onChange={(e) =>
                         setChecklist({ ...checklist, [key]: e.target.checked })
                       }
-                      className="rounded bg-slate-900 border-slate-700 text-purple-600 focus:ring-purple-500"
+                      className="mt-0.5 rounded border-white/[0.15] bg-[#0b0b13] text-violet-500 focus:ring-violet-500/40"
                     />
-                    <span>{label}</span>
+                    <span className="leading-snug">{label}</span>
                   </label>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* QA Execution Timer */}
-          <div className="p-3 bg-slate-950 border border-slate-800 rounded-lg flex items-center justify-between text-xs">
-            <span className="text-slate-400 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-purple-400" />
+          <div className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-[#07070d] px-3.5 py-2.5 text-xs">
+            <span className="flex items-center gap-1.5 text-zinc-400">
+              <Clock className="h-3.5 w-3.5 text-fuchsia-400" />
               Active Review Time
             </span>
-            <span className="font-mono font-bold text-purple-300">01:45</span>
+            <span className="font-mono font-semibold text-fuchsia-300 tabular-nums">
+              01:45
+            </span>
           </div>
         </div>
       </div>
 
-      {/* BOTTOM ACTION BAR (APPROVE & REJECT) */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+      <div className="rounded-2xl border border-white/[0.07] bg-[#0b0b13] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div>
           {notification && (
-            <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4" />
+            <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-400">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
               {notification}
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
+            type="button"
             onClick={() => setShowRejectionModal(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-200 text-xs font-bold border border-rose-800 shadow-lg shadow-rose-950/30 transition-all"
+            className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-semibold text-rose-300 transition-colors hover:bg-rose-500/20"
           >
-            <XCircle className="w-4 h-4 text-rose-400" />
-            <span>Reject & Request Rework</span>
+            <XCircle className="h-3.5 w-3.5 text-rose-400" />
+            <span>Reject &amp; Request Rework</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setShowApprovalModal(true)}
             disabled={!allChecklistPassed}
-            className={`flex items-center gap-2 px-5 py-2 rounded-lg text-xs font-bold shadow-lg transition-all ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
               allChecklistPassed
-                ? "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-emerald-500/20"
-                : "bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed"
+                ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400"
+                : "cursor-not-allowed border border-white/[0.08] bg-white/[0.04] text-zinc-500"
             }`}
           >
-            <CheckCircle2 className="w-4 h-4" />
+            <CheckCircle2 className="h-3.5 w-3.5" />
             <span>Approve Annotation</span>
           </button>
         </div>
       </div>
 
-      {/* PRE-APPROVAL CONFIRMATION MODAL (SCR-ADM-17) */}
       {showApprovalModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-6 max-w-md w-full max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-violet-500/20 bg-[#12111d] p-5 sm:p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
+                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                 Confirm Task Approval — {activeTask.id}
               </h3>
+              <button
+                type="button"
+                onClick={() => setShowApprovalModal(false)}
+                className="rounded-lg p-1 text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
 
-            <div className="space-y-3 text-xs text-slate-300">
+            <div className="space-y-3 text-xs text-zinc-300">
               <p>
                 You are about to mark this annotation task as{" "}
-                <strong>APPROVED</strong>.
+                <strong className="text-emerald-300">APPROVED</strong>.
               </p>
               <div>
-                <label className="block text-slate-400 mb-1 font-semibold">
-                  Annotator Quality Score Rating
+                <label className="mb-1.5 block font-medium text-zinc-400">
+                  Annotator Quality Rating
                 </label>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
+                      type="button"
                       onClick={() => setQualityRating(star)}
-                      className={`p-1.5 rounded ${qualityRating >= star ? "text-amber-400" : "text-slate-600"}`}
+                      className={`rounded-lg p-1.5 transition-colors ${
+                        qualityRating >= star
+                          ? "text-amber-400"
+                          : "text-zinc-600 hover:text-zinc-400"
+                      }`}
                     >
-                      <Star className="w-5 h-5 fill-current" />
+                      <Star className="h-5 w-5 fill-current" />
                     </button>
                   ))}
-                  <span className="font-bold text-amber-300 ml-2">
-                    {qualityRating}/5 Stars
+                  <span className="ml-2 font-mono font-semibold text-amber-300">
+                    {qualityRating}/5
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
+            <div className="flex justify-end gap-2.5 border-t border-white/[0.06] pt-4">
               <button
+                type="button"
                 onClick={() => setShowApprovalModal(false)}
-                className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold hover:bg-slate-700"
+                className="rounded-lg border border-white/[0.08] bg-white/[0.04] px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-white/[0.08]"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={handleConfirmApproval}
-                className="px-5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 shadow-lg shadow-emerald-600/30"
+                className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
               >
-                Confirm Approval & Archive
+                Confirm Approval &amp; Archive
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* MULTI-FACTOR REJECTION MODAL (SCR-ADM-18) */}
       {showRejectionModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
-                <XCircle className="w-5 h-5 text-rose-400" />
-                Reject & Issue Rework Package — {activeTask.id}
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-rose-500/20 bg-[#12111d] p-5 sm:p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
+                <XCircle className="h-4 w-4 text-rose-400" />
+                Reject &amp; Issue Rework — {activeTask.id}
               </h3>
+              <button
+                type="button"
+                onClick={() => setShowRejectionModal(false)}
+                className="rounded-lg p-1 text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
 
-            <div className="space-y-3 text-xs">
+            <div className="space-y-3.5 text-xs">
               <div>
-                <label className="block text-slate-400 font-semibold mb-1">
+                <label className="mb-1.5 block font-medium text-zinc-300">
                   Rejection Reason Category
                 </label>
                 <select
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+                  className="w-full rounded-lg border border-white/[0.08] bg-[#07070d] p-2.5 text-zinc-200 focus:border-violet-500/60 focus:outline-none"
                 >
                   <option value="Loose Bounding Box / Boundary Padding">
                     Loose Bounding Box / Boundary Padding
@@ -538,7 +557,7 @@ export function ReviewerWorkspace() {
               </div>
 
               <div>
-                <label className="block text-slate-400 font-semibold mb-1">
+                <label className="mb-1.5 block font-medium text-zinc-300">
                   Defect Severity
                 </label>
                 <div className="flex gap-2">
@@ -547,12 +566,12 @@ export function ReviewerWorkspace() {
                       key={s}
                       type="button"
                       onClick={() => setSeverity(s)}
-                      className={`flex-1 py-1.5 rounded-lg border text-xs font-bold transition-all ${
+                      className={`flex-1 rounded-lg border py-2 text-xs font-semibold transition-all ${
                         severity === s
                           ? s === "CRITICAL"
-                            ? "bg-rose-950 border-rose-500 text-rose-300"
-                            : "bg-amber-950 border-amber-500 text-amber-300"
-                          : "bg-slate-950 border-slate-800 text-slate-400"
+                            ? "border-rose-500/50 bg-rose-500/15 text-rose-300"
+                            : "border-amber-500/50 bg-amber-500/15 text-amber-300"
+                          : "border-white/[0.07] bg-[#07070d] text-zinc-400 hover:text-zinc-200"
                       }`}
                     >
                       {s}
@@ -562,42 +581,44 @@ export function ReviewerWorkspace() {
               </div>
 
               <div>
-                <label className="block text-slate-400 font-semibold mb-1">
+                <label className="mb-1.5 block font-medium text-zinc-300">
                   Detailed QA Feedback
                 </label>
                 <textarea
                   rows={3}
                   value={detailedFeedback}
                   onChange={(e) => setDetailedFeedback(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200"
+                  className="w-full rounded-lg border border-white/[0.08] bg-[#07070d] p-2.5 text-zinc-200 focus:border-violet-500/60 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-400 font-semibold mb-1">
+                <label className="mb-1.5 block font-medium text-zinc-300">
                   Actionable Required Corrections
                 </label>
                 <textarea
                   rows={2}
                   value={requiredCorrection}
                   onChange={(e) => setRequiredCorrection(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 font-mono text-xs text-amber-300"
+                  className="w-full rounded-lg border border-white/[0.08] bg-[#07070d] p-2.5 font-mono text-xs text-amber-300 focus:border-violet-500/60 focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
+            <div className="flex justify-end gap-2.5 border-t border-white/[0.06] pt-4">
               <button
+                type="button"
                 onClick={() => setShowRejectionModal(false)}
-                className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold hover:bg-slate-700"
+                className="rounded-lg border border-white/[0.08] bg-white/[0.04] px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-white/[0.08]"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={handleConfirmRejection}
-                className="px-5 py-2 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-500 shadow-lg shadow-rose-600/30"
+                className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500"
               >
-                Submit Rejection & Notify Annotator
+                Submit Rejection &amp; Notify Annotator
               </button>
             </div>
           </div>

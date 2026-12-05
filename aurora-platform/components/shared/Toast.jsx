@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { AlertTriangle, CheckCircle2, X } from "lucide-react";
 
 export function Toast({ message, type = "error", onClose }) {
   useEffect(() => {
@@ -15,27 +16,38 @@ export function Toast({ message, type = "error", onClose }) {
   const isError = type === "error";
 
   return (
-    <div className="fixed right-5 top-5 z-[9999] animate-in slide-in-from-right duration-300">
+    <div className="fixed right-5 top-5 z-[9999] max-w-sm">
       <div
-        className={`flex items-center gap-3 rounded-xl border p-4 shadow-2xl backdrop-blur-md ${
+        role="status"
+        className={`flex items-center gap-3 rounded-xl border px-4 py-3 shadow-2xl backdrop-blur-xl ${
           isError
-            ? "border-red-500/30 bg-slate-900"
-            : "border-emerald-500/30 bg-slate-900"
+            ? "border-rose-500/30 bg-[#12111d]/95 text-rose-200"
+            : "border-emerald-500/30 bg-[#12111d]/95 text-emerald-200"
         }`}
       >
-        <span
-          className={`text-xl ${isError ? "text-red-400" : "text-emerald-400"}`}
+        <div
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+            isError ? "bg-rose-500/15 text-rose-400" : "bg-emerald-500/15 text-emerald-400"
+          }`}
         >
-          {isError ? "⚠" : "✓"}
-        </span>
+          {isError ? (
+            <AlertTriangle className="h-4 w-4" />
+          ) : (
+            <CheckCircle2 className="h-4 w-4" />
+          )}
+        </div>
 
-        <p className="text-sm font-medium text-white">{message}</p>
+        <p className="text-xs font-medium text-zinc-100 leading-relaxed">
+          {message}
+        </p>
 
         <button
+          type="button"
           onClick={onClose}
-          className="ml-2 text-slate-400 hover:text-white"
+          aria-label="Dismiss notification"
+          className="ml-1 rounded-lg p-1 text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white"
         >
-          ✕
+          <X className="h-3.5 w-3.5" />
         </button>
       </div>
     </div>
