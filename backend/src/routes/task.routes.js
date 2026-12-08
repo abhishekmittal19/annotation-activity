@@ -40,6 +40,7 @@ router.get(
 router.get("/:id", authenticate, getTaskById);
 
 router.post("/", authenticate, authorize("admin"), createTask);
+router.post("/:id/submit", authenticate, submitTask);
 router.patch("/:id", authenticate, authorize("admin"), updateTask);
 router.delete("/:id", authenticate, authorize("admin"), deleteTask);
 

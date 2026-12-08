@@ -227,56 +227,75 @@ export function AnnotationWorkspace({ taskId }) {
     setCurrentBox(null);
   };
 
-  const handleSaveProgress = async () => {
+  const handleSaveProgress = async ({ throwOnError = false } = {}) => {
     setIsSaving(true);
-    const targetTaskId = activeTaskId || activeTask?.id;
+
+    const targetTaskId = activeTaskId || activeTask?.id || activeTask?._id;
 
     try {
-      if (targetTaskId) {
-        for (const annotation of annotations) {
-          const data = {
-            x: annotation.geometry.x,
-            y: annotation.geometry.y,
-            width: annotation.geometry.width,
-            height: annotation.geometry.height,
+      if (!targetTaskId) {
+        throw new Error("No active task selected");
+      }
+
+      const savedAnnotations = [];
+
+      for (const annotation of annotations) {
+        const data = {
+          x: annotation.geometry.x,
+          y: annotation.geometry.y,
+          width: annotation.geometry.width,
+          height: annotation.geometry.height,
+        };
+
+        const isNewAnnotation = annotation.id.startsWith("box-");
+
+        let savedAnnotation;
+
+        if (isNewAnnotation) {
+          savedAnnotation = await annotationsApi.create(targetTaskId, {
+            type: "bounding_box",
+            label: annotation.label,
+            data,
+            confidence: annotation.confidence,
+          });
+
+          if (!savedAnnotation?._id) {
+            throw new Error("Server did not return the saved annotation ID");
+          }
+
+          const updatedAnnotation = {
+            ...annotation,
+            id: savedAnnotation._id,
           };
 
-          const isNewAnnotation = annotation.id.startsWith("box-");
+          dispatch(updateAnnotation(updatedAnnotation));
 
-          if (isNewAnnotation) {
-            const storedUser = localStorage.getItem("aurora_user");
-            if (!storedUser) {
-              throw new Error("Authenticated user not found");
-            }
+          savedAnnotations.push(updatedAnnotation);
+        } else {
+          await annotationsApi.update(annotation.id, {
+            label: annotation.label,
+            type: "bounding_box",
+            data,
+            confidence: annotation.confidence,
+          });
 
-            const created = await annotationsApi.create(targetTaskId, {
-              type: "bounding_box",
-              label: annotation.label,
-              data,
-              confidence: annotation.confidence,
-            });
-            dispatch(
-              updateAnnotation({
-                ...annotation,
-                id: created._id,
-              }),
-            );
-          } else {
-            await annotationsApi.update(annotation.id, {
-              label: annotation.label,
-              type: "bounding_box",
-              data,
-              confidence: annotation.confidence,
-            });
-          }
+          savedAnnotations.push(annotation);
         }
       }
 
-      setNotification("Draft progress saved successfully");
-      setTimeout(() => setNotification(null), 3000);
+      setNotification("Annotations saved successfully");
+
+      return savedAnnotations;
     } catch (error) {
-      console.error("Failed to save annotation:", error);
-      setNotification("Failed to save annotation changes");
+      console.error("Failed to save annotations:", error);
+
+      setNotification("Failed to save annotations");
+
+      if (throwOnError) {
+        throw error;
+      }
+
+      return null;
     } finally {
       setIsSaving(false);
     }
@@ -284,6 +303,7 @@ export function AnnotationWorkspace({ taskId }) {
 
   const handleSubmitAnnotation = async () => {
     if (!activeTask) return;
+
     if (annotations.length === 0) {
       alert("Cannot submit an empty annotation task. Draw at least 1 object.");
       return;
@@ -292,8 +312,18 @@ export function AnnotationWorkspace({ taskId }) {
     setIsSubmitting(true);
 
     try {
-      await handleSaveProgress();
-      await tasksApi.submitTask(activeTask.id, annotations, timeSpent);
+      // Stop submission if annotation saving fails.
+      const saved = await handleSaveProgress({ throwOnError: true });
+
+      if (!saved) {
+        throw new Error("Annotation saving failed");
+      }
+
+      await tasksApi.submitTask(
+        activeTask.id || activeTask._id,
+        annotations,
+        timeSpent,
+      );
 
       setActiveTask({
         ...activeTask,
@@ -304,7 +334,9 @@ export function AnnotationWorkspace({ taskId }) {
       setTimeout(() => setNotification(null), 4000);
     } catch (error) {
       console.error("Failed to submit annotation:", error);
-      setNotification("Failed to submit annotation");
+      setNotification(
+        "Submission failed. Please save your annotations and try again.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -673,7 +705,9 @@ export function AnnotationWorkspace({ taskId }) {
                       Occlusion
                     </label>
                     <select
-                      defaultValue={selectedObject.attributes?.occlusion || "NONE"}
+                      defaultValue={
+                        selectedObject.attributes?.occlusion || "NONE"
+                      }
                       className="w-full rounded-lg border border-white/[0.08] bg-[#0b0b13] px-2.5 py-1.5 text-zinc-200 focus:border-violet-500/60 focus:outline-none"
                     >
                       <option value="NONE">None</option>
@@ -728,17 +762,19 @@ export function AnnotationWorkspace({ taskId }) {
           <button
             type="button"
             onClick={handleSaveProgress}
-            disabled={isSaving}
+            disabled={isSaving || isSubmitting}
             className="inline-flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.04] px-4 py-2 text-xs font-medium text-zinc-200 transition-colors hover:bg-white/[0.08] disabled:opacity-50"
           >
             <Save className="h-3.5 w-3.5 text-violet-400" />
-            <span>{isSaving ? "Saving Draft..." : "Save Progress (Ctrl+S)"}</span>
+            <span>
+              {isSaving ? "Saving Draft..." : "Save Progress (Ctrl+S)"}
+            </span>
           </button>
 
           <button
             type="button"
             onClick={handleSubmitAnnotation}
-            disabled={isSubmitting}
+            disabled={isSubmitting || isSubmitting}
             className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-violet-500/20 transition-all hover:from-violet-500 hover:via-fuchsia-500 hover:to-indigo-500 disabled:opacity-50"
           >
             <Send className="h-3.5 w-3.5" />
