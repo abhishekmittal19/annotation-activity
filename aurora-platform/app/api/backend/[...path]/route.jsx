@@ -1,18 +1,25 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
 const BACKEND_API_URL =
-  process.env.NODE_ENV === "production"
-    ? "https://ian8vvr5zg.execute-api.eu-north-1.amazonaws.com/api"
-    : "http://localhost:4000/api";
+  process.env.BACKEND_API_URL ||
+  (process.env.NODE_ENV === "production" ? "" : "http://localhost:4000/api");
 
 async function proxyRequest(request, context) {
   try {
+    if (!BACKEND_API_URL) {
+      console.error("BACKEND_API_URL is not configured");
+
+      return NextResponse.json(
+        { message: "Backend API URL is not configured" },
+        { status: 500 },
+      );
+    }
+
     const { path } = await context.params;
     const backendPath = path.join("/");
     const search = request.nextUrl.search;
 
     const token = request.cookies.get("aurora_token")?.value;
-    console.log("PROXY COOKIE TOKEN EXISTS:", !!token);
 
     if (!token) {
       return NextResponse.json(
@@ -26,6 +33,7 @@ async function proxyRequest(request, context) {
     const body = isReadRequest ? undefined : await request.arrayBuffer();
 
     const headers = new Headers();
+
     headers.set("Cookie", `aurora_token=${token}`);
 
     const contentType = request.headers.get("content-type");
@@ -35,7 +43,7 @@ async function proxyRequest(request, context) {
     }
 
     const backendResponse = await fetch(
-      `${BACKEND_API_URL}/${backendPath}${search}`,
+      `${BACKEND_API_URL.replace(/\/$/, "")}/${backendPath}${search}`,
       {
         method: request.method,
         headers,
