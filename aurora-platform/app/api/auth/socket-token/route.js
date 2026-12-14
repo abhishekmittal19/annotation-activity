@@ -1,12 +1,18 @@
 import { NextResponse } from "next/server";
 
 const BACKEND_API_URL =
-  process.env.NODE_ENV === "production"
-    ? "https://ian8vvr5zg.execute-api.eu-north-1.amazonaws.com/api"
-    : "http://localhost:4000/api";
+  process.env.BACKEND_API_URL ||
+  (process.env.NODE_ENV === "production" ? "" : "http://localhost:4000/api");
 
 export async function POST(request) {
   try {
+    if (!BACKEND_API_URL) {
+      return NextResponse.json(
+        { message: "Backend API URL is not configured" },
+        { status: 500 },
+      );
+    }
+
     const token = request.cookies.get("aurora_token")?.value;
 
     if (!token) {
@@ -17,7 +23,7 @@ export async function POST(request) {
     }
 
     const backendResponse = await fetch(
-      `${BACKEND_API_URL}/auth/socket-token`,
+      `${BACKEND_API_URL.replace(/\/$/, "")}/auth/socket-token`,
       {
         method: "POST",
         headers: {
