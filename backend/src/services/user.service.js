@@ -8,6 +8,7 @@ class UserService {
   #repository = new UserRepository();
 
   async register(data) {
+    console.log(data)
     const email = data.email.trim().toLowerCase();
 
     const existingUser = await this.#repository.findByEmail(email);
