@@ -72,9 +72,11 @@ export function RegisterForm() {
       setOtpSent(true);
       setSuccess("OTP sent to your email. Please check your inbox.");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to create your account.",
-      );
+      const backendMessage =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Unable to create your account.";
+      setError(backendMessage);
     } finally {
       setIsLoading(false);
     }
@@ -98,7 +100,11 @@ export function RegisterForm() {
         router.push("/login");
       }, 1000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "OTP verification failed.");
+      const backendMessage =
+        err?.response?.data?.message ||
+        err?.message ||
+        "OTP verification failed.";
+      setError(backendMessage);
     } finally {
       setIsLoading(false);
     }
@@ -323,7 +329,9 @@ export function RegisterForm() {
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-violet-600 via-fuchsia-600 to-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-violet-500/25 transition-all hover:from-violet-500 hover:via-fuchsia-500 hover:to-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-4 w-4" />
-                  <span>{isLoading ? "Verifying..." : "Verify & Continue"}</span>
+                  <span>
+                    {isLoading ? "Verifying..." : "Verify & Continue"}
+                  </span>
                 </button>
 
                 <p className="text-[11px] text-zinc-500 leading-relaxed">
