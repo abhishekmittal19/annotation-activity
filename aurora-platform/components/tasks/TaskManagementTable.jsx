@@ -35,6 +35,7 @@ export function TaskManagementTable() {
   const [page, setPage] = useState(1);
 
   const [showCreateModal, setShowCreateModal] = useState(false);
+  console.log(showCreateModal);
   const [newTitle, setNewTitle] = useState("");
   const [newDataset, setNewDataset] = useState("Autonomous Perception v4");
   const [newPriority, setNewPriority] = useState("HIGH");
@@ -52,7 +53,9 @@ export function TaskManagementTable() {
 
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [assigningTask, setAssigningTask] = useState(null);
+  console.log(assigningTask);
   const [selectedAssignee, setSelectedAssignee] = useState("");
+  console.log(selectedAssignee, "<<<<<<<<<<<<<<<<58");
   const [users, setUsers] = useState([]);
   const [isAssigning, setIsAssigning] = useState(false);
   const [isLoadingUsers, setIsLoadingUsers] = useState(false);
@@ -234,9 +237,17 @@ export function TaskManagementTable() {
     try {
       setIsLoadingUsers(true);
       const allUsers = await usersApi.getUsers();
-      const annotators = (Array.isArray(allUsers) ? allUsers : []).filter(
-        (user) => user.role?.toLowerCase() === "annotator",
+      console.log("Raw allUsers:", allUsers);
+
+      const userList = Array.isArray(allUsers)
+        ? allUsers
+        : allUsers?.users || allUsers?.items || allUsers?.data || [];
+      console.log(Boolean(userList));
+
+      const annotators = userList.filter(
+        (user) => user?.role?.toLowerCase() === "user",
       );
+      console.log(annotators, "249");
       setUsers(annotators);
     } catch (error) {
       console.error("Failed to load annotators:", error);
@@ -246,6 +257,7 @@ export function TaskManagementTable() {
   };
 
   const openAssignModal = async (task) => {
+    console.log(task, "<<<<<<<<<<<<<<<<<<<257");
     setAssigningTask(task);
     setSelectedAssignee("");
     setShowAssignModal(true);
@@ -282,6 +294,7 @@ export function TaskManagementTable() {
 
   const user = useAppSelector((state) => state.auth.user);
   const isAdmin = user?.role?.toLowerCase() === "admin";
+  console.log(isAdmin, "<<<<<<<<<<<<<<<<<<<<<<292");
 
   return (
     <div className="space-y-5">
@@ -322,7 +335,6 @@ export function TaskManagementTable() {
           </button>
         )}
       </div>
-
       {/* Filter Toolbar */}
       <div className="flex flex-col gap-3 rounded-2xl border border-white/[0.07] bg-[#0b0b13] p-3.5 md:flex-row md:items-center md:justify-between">
         <div className="relative w-full md:max-w-sm">
@@ -344,16 +356,36 @@ export function TaskManagementTable() {
               onChange={(e) => handleStatusChange(e.target.value)}
               className="bg-transparent text-xs text-zinc-200 focus:outline-none"
             >
-              <option value="ALL" className="bg-[#0b0b13]">All Statuses</option>
-              <option value="PENDING" className="bg-[#0b0b13]">Pending</option>
-              <option value="ASSIGNED" className="bg-[#0b0b13]">Assigned</option>
-              <option value="IN_PROGRESS" className="bg-[#0b0b13]">In Progress</option>
-              <option value="SUBMITTED" className="bg-[#0b0b13]">Submitted</option>
-              <option value="UNDER_REVIEW" className="bg-[#0b0b13]">Under Review</option>
-              <option value="APPROVED" className="bg-[#0b0b13]">Approved</option>
-              <option value="REJECTED" className="bg-[#0b0b13]">Rejected</option>
-              <option value="REWORK_REQUIRED" className="bg-[#0b0b13]">Rework Required</option>
-              <option value="COMPLETED" className="bg-[#0b0b13]">Completed</option>
+              <option value="ALL" className="bg-[#0b0b13]">
+                All Statuses
+              </option>
+              <option value="PENDING" className="bg-[#0b0b13]">
+                Pending
+              </option>
+              <option value="ASSIGNED" className="bg-[#0b0b13]">
+                Assigned
+              </option>
+              <option value="IN_PROGRESS" className="bg-[#0b0b13]">
+                In Progress
+              </option>
+              <option value="SUBMITTED" className="bg-[#0b0b13]">
+                Submitted
+              </option>
+              <option value="UNDER_REVIEW" className="bg-[#0b0b13]">
+                Under Review
+              </option>
+              <option value="APPROVED" className="bg-[#0b0b13]">
+                Approved
+              </option>
+              <option value="REJECTED" className="bg-[#0b0b13]">
+                Rejected
+              </option>
+              <option value="REWORK_REQUIRED" className="bg-[#0b0b13]">
+                Rework Required
+              </option>
+              <option value="COMPLETED" className="bg-[#0b0b13]">
+                Completed
+              </option>
             </select>
           </div>
 
@@ -363,10 +395,18 @@ export function TaskManagementTable() {
               onChange={(e) => handlePriorityChange(e.target.value)}
               className="bg-transparent text-xs text-zinc-200 focus:outline-none"
             >
-              <option value="ALL" className="bg-[#0b0b13]">All Priorities</option>
-              <option value="HIGH" className="bg-[#0b0b13]">High</option>
-              <option value="MEDIUM" className="bg-[#0b0b13]">Medium</option>
-              <option value="LOW" className="bg-[#0b0b13]">Low</option>
+              <option value="ALL" className="bg-[#0b0b13]">
+                All Priorities
+              </option>
+              <option value="HIGH" className="bg-[#0b0b13]">
+                High
+              </option>
+              <option value="MEDIUM" className="bg-[#0b0b13]">
+                Medium
+              </option>
+              <option value="LOW" className="bg-[#0b0b13]">
+                Low
+              </option>
             </select>
           </div>
         </div>
@@ -432,7 +472,9 @@ export function TaskManagementTable() {
                 </tr>
               ) : (
                 filteredTasks.map((task) => {
-                  const priorityUpper = String(task.priority || "").toUpperCase();
+                  const priorityUpper = String(
+                    task.priority || "",
+                  ).toUpperCase();
                   const priorityBadge =
                     priorityUpper === "URGENT"
                       ? "border-rose-500/30 bg-rose-500/12 text-rose-300"
@@ -623,11 +665,14 @@ export function TaskManagementTable() {
                     ? "Loading annotators..."
                     : "Select an annotator"}
                 </option>
-                {users.map((u) => (
-                  <option key={u._id} value={u._id}>
-                    {u.name} — {u.email}
-                  </option>
-                ))}
+                {users.map((u) => {
+                  const userId = u._id || u.id;
+                  return (
+                    <option key={userId} value={userId}>
+                      {u.name} — {u.email}
+                    </option>
+                  );
+                })}
               </select>
             </div>
 
