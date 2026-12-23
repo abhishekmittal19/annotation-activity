@@ -10,7 +10,6 @@ import { ArrowRight, Eye, EyeOff, Lock, Mail, Zap } from "lucide-react";
 
 export function LoginForm() {
   const router = useRouter();
-  console.log(router,"<<<<<<<<<<<<<<13")
   const dispatch = useAppDispatch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -51,11 +50,11 @@ export function LoginForm() {
     setErrorMessage("");
     try {
       const res = await authApi.login(email, password);
-      console.log(res,"<<<<<<<<<<<<<<53")
+    
       dispatch(setCredentials({ user: res.user, token: res.token }));
       router.push("/dashboard");
-    } catch {
-      setErrorMessage("Authentication failed. Please check your credentials.");
+    } catch(error) {
+      setErrorMessage("Invalid email or password");
     } finally {
       setIsLoading(false);
     }

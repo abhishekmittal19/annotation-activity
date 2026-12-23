@@ -65,9 +65,10 @@ const register = async (req, res) => {
 const login = async (req, res) => {
   try {
     const credentials = req.body;
+    console.log(credentials, "<<<<<<<<<<<<<<<<<<<<<68");
 
     const result = await service.login(credentials);
-    
+    console.log(result, "<<<<<<<<<<<<<<<<<<<<<71");
 
     return res.status(200).json({
       token: result.token,
@@ -82,7 +83,7 @@ const login = async (req, res) => {
     console.error("LOGIN ERROR:", error);
 
     if (error?.message === "Invalid email or password") {
-      return res.status(401).json({
+      return res.status(400).json({
         message: "Invalid email or password",
       });
     }
@@ -98,7 +99,6 @@ const login = async (req, res) => {
     });
   }
 };
-
 
 const issueSocketToken = (req, res) => {
   try {
